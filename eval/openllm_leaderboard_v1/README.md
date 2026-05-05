@@ -155,6 +155,18 @@ RUN_ROOT/gsm8k_manifest_summary.md
 
 Set `SKIP_EXISTING=0` to force re-running a model even if `gsm8k.json` already exists.
 
+Parallel 4-GPU run for 8B checkpoints:
+
+```bash
+MANIFEST=eval/openllm_leaderboard_v1/model_manifests/llama3_base_ultrafeedback.tsv \
+RUN_ROOT=eval/openllm_leaderboard_v1/outputs/llama3_base_ultrafeedback_gsm8k \
+GPUS=0,1,2,3 \
+BATCH_SIZE=1 \
+bash eval/openllm_leaderboard_v1/run_gsm8k_manifest_parallel.sh
+```
+
+This splits the manifest across GPUs and runs one model per GPU worker, preserving the same old harness command for each model. Logs are written to `RUN_ROOT/parallel_logs/`.
+
 ## Parsing Existing Results
 
 ```bash
