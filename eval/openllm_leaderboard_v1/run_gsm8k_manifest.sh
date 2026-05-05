@@ -6,6 +6,7 @@ MANIFEST="${MANIFEST:-${1:-}}"
 RUN_ROOT="${RUN_ROOT:-${2:-${SCRIPT_DIR}/outputs/gsm8k_manifest_$(date -u +%Y%m%dT%H%M%SZ)}}"
 BATCH_SIZE="${BATCH_SIZE:-1}"
 REVISION="${REVISION:-}"
+TOKENIZER_PATH="${TOKENIZER_PATH:-}"
 SKIP_EXISTING="${SKIP_EXISTING:-1}"
 VENV_DIR="${UV_VENV_DIR:-${SCRIPT_DIR}/.venv}"
 PYTHON_BIN="${PYTHON:-}"
@@ -30,6 +31,7 @@ usage() {
 Usage:
   MANIFEST=eval/openllm_leaderboard_v1/model_manifests/all_gsm8k.tsv \\
   RUN_ROOT=eval/openllm_leaderboard_v1/outputs/all_families_gsm8k \\
+  TOKENIZER_PATH=optional-shared-tokenizer-repo \\
   BATCH_SIZE=1 \\
   $0
 
@@ -75,7 +77,7 @@ while IFS=$'\t' read -r family method model_path extra; do
     continue
   fi
 
-  MODEL_NAME="${model_name}" MODEL_PATH="${model_path}" OUTPUT_DIR="${out_dir}" REVISION="${REVISION}" BATCH_SIZE="${BATCH_SIZE}" \
+  MODEL_NAME="${model_name}" MODEL_PATH="${model_path}" OUTPUT_DIR="${out_dir}" REVISION="${REVISION}" BATCH_SIZE="${BATCH_SIZE}" TOKENIZER_PATH="${TOKENIZER_PATH}" \
     "${SCRIPT_DIR}/run_gsm8k.sh"
 done < "${MANIFEST}"
 

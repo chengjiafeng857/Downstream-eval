@@ -7,6 +7,7 @@ RUN_ROOT="${RUN_ROOT:-${2:-${SCRIPT_DIR}/outputs/gsm8k_manifest_parallel_$(date 
 GPUS="${GPUS:-0,1,2,3}"
 BATCH_SIZE="${BATCH_SIZE:-1}"
 REVISION="${REVISION:-}"
+TOKENIZER_PATH="${TOKENIZER_PATH:-}"
 SKIP_EXISTING="${SKIP_EXISTING:-1}"
 PYTHON_BIN="${PYTHON:-}"
 VENV_DIR="${UV_VENV_DIR:-${SCRIPT_DIR}/.venv}"
@@ -32,6 +33,7 @@ Usage:
   MANIFEST=openllm_leaderboard_v1/model_manifests/llama3_base_ultrafeedback.tsv \\
   RUN_ROOT=openllm_leaderboard_v1/outputs/llama3_base_ultrafeedback_gsm8k \\
   GPUS=0,1,2,3 \\
+  TOKENIZER_PATH=optional-shared-tokenizer-repo \\
   BATCH_SIZE=1 \\
   $0
 
@@ -97,6 +99,7 @@ for idx in "${!GPU_ARRAY[@]}"; do
     RUN_ROOT="${RUN_ROOT}" \
     BATCH_SIZE="${BATCH_SIZE}" \
     REVISION="${REVISION}" \
+    TOKENIZER_PATH="${TOKENIZER_PATH}" \
     SKIP_EXISTING="${SKIP_EXISTING}" \
     PYTHON="${PYTHON_BIN}" \
     bash "${SCRIPT_DIR}/run_gsm8k_manifest.sh"

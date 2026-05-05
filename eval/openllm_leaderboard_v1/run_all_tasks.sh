@@ -11,6 +11,7 @@ MODEL_PATH="${MODEL_PATH:-${1:-}}"
 OUTPUT_DIR="${OUTPUT_DIR:-${2:-}}"
 REVISION="${REVISION:-${3:-}}"
 BATCH_SIZE="${BATCH_SIZE:-${4:-1}}"
+TOKENIZER_PATH="${TOKENIZER_PATH:-${5:-}}"
 MODEL_NAME="${MODEL_NAME:-$(basename "${MODEL_PATH:-model}")}"
 
 if [[ -z "${PYTHON_BIN}" && -x "${VENV_DIR}/bin/python" ]]; then
@@ -31,8 +32,8 @@ fi
 usage() {
   cat <<USAGE
 Usage:
-  MODEL_PATH=/path/or/hf-id OUTPUT_DIR=outputs/name [REVISION=rev] [BATCH_SIZE=1] $0
-  $0 /path/or/hf-id outputs/name [revision] [batch_size]
+  MODEL_PATH=/path/or/hf-id OUTPUT_DIR=outputs/name [REVISION=rev] [BATCH_SIZE=1] [TOKENIZER_PATH=repo] $0
+  $0 /path/or/hf-id outputs/name [revision] [batch_size] [tokenizer_path]
 
 Runs the archived Open LLM Leaderboard v1 task set with per-task few-shot counts.
 USAGE
@@ -112,6 +113,9 @@ OUTPUT_DIR="$(cd "${OUTPUT_DIR}" && pwd)"
 MODEL_ARGS="pretrained=${MODEL_PATH},use_accelerate=True"
 if [[ -n "${REVISION}" ]]; then
   MODEL_ARGS="${MODEL_ARGS},revision=${REVISION}"
+fi
+if [[ -n "${TOKENIZER_PATH}" ]]; then
+  MODEL_ARGS="${MODEL_ARGS},tokenizer=${TOKENIZER_PATH}"
 fi
 
 run_task "arc_challenge" 25 "arc_challenge_25shot"

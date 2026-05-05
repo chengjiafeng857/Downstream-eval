@@ -11,6 +11,7 @@ MODEL_PATH="${MODEL_PATH:-${1:-}}"
 OUTPUT_DIR="${OUTPUT_DIR:-${2:-}}"
 REVISION="${REVISION:-${3:-}}"
 BATCH_SIZE="${BATCH_SIZE:-${4:-1}}"
+TOKENIZER_PATH="${TOKENIZER_PATH:-${5:-}}"
 MODEL_NAME="${MODEL_NAME:-$(basename "${MODEL_PATH:-model}")}"
 NUM_FEWSHOT="${NUM_FEWSHOT:-5}"
 WRITE_OUT="${WRITE_OUT:-0}"
@@ -34,8 +35,8 @@ fi
 usage() {
   cat <<USAGE
 Usage:
-  MODEL_PATH=/path/or/hf-id OUTPUT_DIR=outputs/name [REVISION=rev] [BATCH_SIZE=1] $0
-  $0 /path/or/hf-id outputs/name [revision] [batch_size]
+  MODEL_PATH=/path/or/hf-id OUTPUT_DIR=outputs/name [REVISION=rev] [BATCH_SIZE=1] [TOKENIZER_PATH=repo] $0
+  $0 /path/or/hf-id outputs/name [revision] [batch_size] [tokenizer_path]
 
 This is the archived Open LLM Leaderboard v1 GSM8K 5-shot path only.
 USAGE
@@ -89,9 +90,15 @@ MODEL_ARGS="pretrained=${MODEL_PATH},use_accelerate=True"
 if [[ -n "${REVISION}" ]]; then
   MODEL_ARGS="${MODEL_ARGS},revision=${REVISION}"
 fi
+if [[ -n "${TOKENIZER_PATH}" ]]; then
+  MODEL_ARGS="${MODEL_ARGS},tokenizer=${TOKENIZER_PATH}"
+fi
 
 RESULT_JSON="${OUTPUT_DIR}/gsm8k.json"
 echo "Running archived harness GSM8K 5-shot for ${MODEL_PATH}"
+if [[ -n "${TOKENIZER_PATH}" ]]; then
+  echo "Tokenizer override: ${TOKENIZER_PATH}"
+fi
 echo "Output: ${RESULT_JSON}"
 
 (

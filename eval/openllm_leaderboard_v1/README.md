@@ -167,6 +167,17 @@ bash eval/openllm_leaderboard_v1/run_gsm8k_manifest_parallel.sh
 
 This splits the manifest across GPUs and runs one model per GPU worker, preserving the same old harness command for each model. Logs are written to `RUN_ROOT/parallel_logs/`.
 
+If a model repo lacks tokenizer files, pass a compatible shared tokenizer repo:
+
+```bash
+MANIFEST=eval/openllm_leaderboard_v1/model_manifests/princeton_llama3_base.tsv \
+RUN_ROOT=eval/openllm_leaderboard_v1/outputs/princeton_llama3_base_gsm8k \
+GPUS=0,1,2,3 \
+BATCH_SIZE=1 \
+TOKENIZER_PATH=princeton-nlp/Llama-3-Base-8B-SFT \
+bash eval/openllm_leaderboard_v1/run_gsm8k_manifest_parallel.sh
+```
+
 ## Parsing Existing Results
 
 ```bash
