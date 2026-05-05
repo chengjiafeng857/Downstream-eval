@@ -178,6 +178,17 @@ TOKENIZER_PATH=princeton-nlp/Llama-3-Base-8B-SFT \
 bash eval/openllm_leaderboard_v1/run_gsm8k_manifest_parallel.sh
 ```
 
+Run a full manifest as a separately labeled chat-template ablation:
+
+```bash
+MANIFEST=eval/openllm_leaderboard_v1/model_manifests/llama3_base_ultrafeedback.tsv \
+RUN_ROOT=eval/openllm_leaderboard_v1/outputs/llama3_base_ultrafeedback_gsm8k_chat_template \
+TOKENIZER_PATH=W-61/llama-3-8b-base-sft-ultrachat-8xh200 \
+GPUS=0,1,2,3 \
+BATCH_SIZE=1 \
+bash eval/openllm_leaderboard_v1/run_gsm8k_chat_template_manifest_parallel.sh
+```
+
 ## Parsing Existing Results
 
 ```bash
