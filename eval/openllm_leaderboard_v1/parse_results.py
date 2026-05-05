@@ -34,6 +34,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--input", nargs="+", required=True, help="Old harness JSON result file(s).")
     parser.add_argument("--model-name", default=None)
     parser.add_argument("--model-path", default=None)
+    parser.add_argument("--evaluator", default=EVALUATOR)
+    parser.add_argument("--evaluator-commit", default=EVALUATOR_COMMIT)
     parser.add_argument("--output-csv", required=True)
     parser.add_argument("--summary-md", required=True)
     return parser.parse_args()
@@ -80,7 +82,14 @@ def infer_model_name(path: Path, model_path: str) -> str:
     return "unknown_model"
 
 
-def rows_for_file(path: Path, override_name: str | None, override_path: str | None, timestamp: str) -> list[dict[str, Any]]:
+def rows_for_file(
+    path: Path,
+    override_name: str | None,
+    override_path: str | None,
+    evaluator: str,
+    evaluator_commit: str,
+    timestamp: str,
+) -> list[dict[str, Any]]:
     with path.open("r", encoding="utf-8") as f:
         payload = json.load(f)
 
@@ -105,8 +114,8 @@ def rows_for_file(path: Path, override_name: str | None, override_path: str | No
                 {
                     "model_name": model_name,
                     "model_path": model_path,
-                    "evaluator": EVALUATOR,
-                    "evaluator_commit": EVALUATOR_COMMIT,
+                    "evaluator": evaluator,
+                    "evaluator_commit": evaluator_commit,
                     "task": task,
                     "num_fewshot": num_fewshot,
                     "metric": metric_name(task, metric),
@@ -126,13 +135,13 @@ def write_csv(rows: list[dict[str, Any]], path: Path) -> None:
         writer.writerows(rows)
 
 
-def write_markdown(rows: list[dict[str, Any]], path: Path) -> None:
+def write_markdown(rows: list[dict[str, Any]], path: Path, evaluator: str, evaluator_commit: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
         "# Open LLM Leaderboard v1 Summary",
         "",
-        f"Evaluator: `{EVALUATOR}`",
-        f"Commit: `{EVALUATOR_COMMIT}`",
+        f"Evaluator: `{evaluator}`",
+        f"Commit: `{evaluator_commit}`",
         "",
         "| model | task | few-shot | metric | value (%) | source |",
         "|---|---:|---:|---|---:|---|",
@@ -166,9 +175,18 @@ def main() -> None:
     inputs = expand_inputs(args.input)
     rows: list[dict[str, Any]] = []
     for path in inputs:
-        rows.extend(rows_for_file(path, args.model_name, args.model_path, timestamp))
+        rows.extend(
+            rows_for_file(
+                path,
+                args.model_name,
+                args.model_path,
+                args.evaluator,
+                args.evaluator_commit,
+                timestamp,
+            )
+        )
     write_csv(rows, Path(args.output_csv))
-    write_markdown(rows, Path(args.summary_md))
+    write_markdown(rows, Path(args.summary_md), args.evaluator, args.evaluator_commit)
     print(f"Wrote {len(rows)} normalized rows to {args.output_csv}")
     print(f"Wrote markdown summary to {args.summary_md}")
 
