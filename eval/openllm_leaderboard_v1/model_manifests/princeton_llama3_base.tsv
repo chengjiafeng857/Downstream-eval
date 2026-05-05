@@ -1,0 +1,10 @@
+family	method	model_path
+princeton_llama3_base	sft	princeton-nlp/Llama-3-Base-8B-SFT
+princeton_llama3_base	dpo	princeton-nlp/Llama-3-Base-8B-SFT-DPO
+princeton_llama3_base	ipo	princeton-nlp/Llama-3-Base-8B-SFT-IPO
+princeton_llama3_base	cpo	princeton-nlp/Llama-3-Base-8B-SFT-CPO
+princeton_llama3_base	kto	princeton-nlp/Llama-3-Base-8B-SFT-KTO
+princeton_llama3_base	orpo	princeton-nlp/Llama-3-Base-8B-SFT-ORPO
+princeton_llama3_base	slic_hf	princeton-nlp/Llama-3-Base-8B-SFT-SLiC-HF
+princeton_llama3_base	r_dpo	princeton-nlp/Llama-3-Base-8B-SFT-RDPO
+princeton_llama3_base	simpo	princeton-nlp/Llama-3-Base-8B-SFT-SimPO
