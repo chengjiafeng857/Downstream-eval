@@ -12,7 +12,18 @@ Do not use current `lm_eval`, OpenCompass, OpenLLM internal GSM8K evaluation, Ze
 bash eval/openllm_leaderboard_v1/setup_old_lm_eval.sh
 ```
 
-The setup script clones the old harness, checks out the exact commit, installs it editable, verifies the commit, and writes environment information under `eval/openllm_leaderboard_v1/env_info/`.
+The setup script uses `uv` to create a local virtual environment at `eval/openllm_leaderboard_v1/.venv`, clones the old harness, checks out the exact commit, installs it editable with `uv pip install -e`, verifies the commit, and writes environment information under `eval/openllm_leaderboard_v1/env_info/`.
+
+Optional setup knobs:
+
+```bash
+UV_PYTHON=3.10 \
+UV_TORCH_BACKEND=auto \
+UV_EXTRA_PACKAGES="sentencepiece protobuf" \
+bash eval/openllm_leaderboard_v1/setup_old_lm_eval.sh
+```
+
+The runners automatically use `eval/openllm_leaderboard_v1/.venv/bin/python` when it exists. Override with `PYTHON=/path/to/python` only if you intentionally want a different environment.
 
 ## GSM8K For One Model
 
@@ -147,7 +158,7 @@ Set `SKIP_EXISTING=0` to force re-running a model even if `gsm8k.json` already e
 ## Parsing Existing Results
 
 ```bash
-python eval/openllm_leaderboard_v1/parse_results.py \
+eval/openllm_leaderboard_v1/.venv/bin/python eval/openllm_leaderboard_v1/parse_results.py \
   --input eval/openllm_leaderboard_v1/outputs/table9_compare/*/gsm8k.json \
   --output-csv eval/openllm_leaderboard_v1/outputs/table9_compare/gsm8k_comparison_normalized.csv \
   --summary-md eval/openllm_leaderboard_v1/outputs/table9_compare/gsm8k_comparison_summary.md

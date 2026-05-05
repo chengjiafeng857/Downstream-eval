@@ -1,0 +1,9 @@
+openllm_leaderboard_v1/.venv/
+openllm_leaderboard_v1/env_info/
+openllm_leaderboard_v1/lm-evaluation-harness-*/
+openllm_leaderboard_v1/outputs/
+openllm_leaderboard_v1/__pycache__/
+zeroeval_appendix_j/.venv/
+zeroeval_appendix_j/env_info/
+zeroeval_appendix_j/ZeroEval/
+zeroeval_appendix_j/outputs/

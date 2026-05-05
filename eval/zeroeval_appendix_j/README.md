@@ -16,7 +16,18 @@ ZEROEVAL_COMMIT=<optional-commit> \
 bash eval/zeroeval_appendix_j/setup_zeroeval.sh
 ```
 
-The script clones `https://github.com/WildEval/ZeroEval.git`, optionally checks out `ZEROEVAL_COMMIT`, installs requirements, prints the ZeroEval commit, and writes environment information under `eval/zeroeval_appendix_j/env_info/`.
+The script uses `uv` to create a local virtual environment at `eval/zeroeval_appendix_j/.venv`, clones `https://github.com/WildEval/ZeroEval.git`, optionally checks out `ZEROEVAL_COMMIT`, installs requirements with `uv pip`, prints the ZeroEval commit, and writes environment information under `eval/zeroeval_appendix_j/env_info/`.
+
+Optional setup knobs:
+
+```bash
+UV_PYTHON=3.10 \
+UV_EXTRA_PACKAGES="vllm" \
+ZEROEVAL_COMMIT=<optional-commit> \
+bash eval/zeroeval_appendix_j/setup_zeroeval.sh
+```
+
+The runner automatically uses `eval/zeroeval_appendix_j/.venv/bin/python` when it exists.
 
 ## Run GSM And MMLU
 
@@ -49,4 +60,3 @@ Outputs are copied to `OUTPUT_DIR`, including raw ZeroEval JSON, available summa
 ## Separation Rule
 
 Use this directory for Appendix J-style ZeroEval only. Use `eval/openllm_leaderboard_v1/` for Table 9-style GSM8K 5-shot. The numbers answer different protocol questions because they differ in evaluator, prompt format, few-shot count, chat/instruction handling, stop behavior, and answer parsing.
-

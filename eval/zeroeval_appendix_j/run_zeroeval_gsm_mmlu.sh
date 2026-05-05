@@ -3,7 +3,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ZEROEVAL_DIR="${ZEROEVAL_DIR:-${SCRIPT_DIR}/ZeroEval}"
-PYTHON_BIN="${PYTHON:-python}"
+VENV_DIR="${UV_VENV_DIR:-${SCRIPT_DIR}/.venv}"
+PYTHON_BIN="${PYTHON:-}"
 
 MODEL_PATH="${MODEL_PATH:-${1:-}}"
 MODEL_NAME="${MODEL_NAME:-${2:-$(basename "${MODEL_PATH:-model}")}}"
@@ -15,11 +16,17 @@ MAX_TOKENS="${MAX_TOKENS:-4096}"
 RUN_NAME="${RUN_NAME:-appendix_j_${MODEL_NAME}}"
 TASKS="${TASKS:-gsm,mmlu-redux}"
 
+if [[ -z "${PYTHON_BIN}" && -x "${VENV_DIR}/bin/python" ]]; then
+  PYTHON_BIN="${VENV_DIR}/bin/python"
+elif [[ -z "${PYTHON_BIN}" ]]; then
+  PYTHON_BIN="python"
+fi
+
 if ! command -v "${PYTHON_BIN}" >/dev/null 2>&1; then
   if command -v python3 >/dev/null 2>&1; then
     PYTHON_BIN="python3"
   else
-    echo "ERROR: neither python nor python3 is available." >&2
+    echo "ERROR: no Python is available. Run setup_zeroeval.sh first to create the uv venv." >&2
     exit 2
   fi
 fi

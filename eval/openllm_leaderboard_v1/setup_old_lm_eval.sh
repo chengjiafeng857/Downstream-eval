@@ -4,20 +4,19 @@ set -euo pipefail
 EXPECTED_COMMIT="b281b0921b636bc36ad05c0b0b0763bd6dd43463"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HARNESS_DIR="${OLD_LM_EVAL_DIR:-${SCRIPT_DIR}/lm-evaluation-harness-${EXPECTED_COMMIT:0:7}}"
+VENV_DIR="${UV_VENV_DIR:-${SCRIPT_DIR}/.venv}"
+UV_PYTHON="${UV_PYTHON:-3.10}"
 ENV_DIR="${SCRIPT_DIR}/env_info"
 ENV_FILE="${ENV_DIR}/old_lm_eval_env_$(date -u +%Y%m%dT%H%M%SZ).txt"
-PYTHON_BIN="${PYTHON:-python}"
 
-if ! command -v "${PYTHON_BIN}" >/dev/null 2>&1; then
-  if command -v python3 >/dev/null 2>&1; then
-    PYTHON_BIN="python3"
-  else
-    echo "ERROR: neither python nor python3 is available." >&2
-    exit 2
-  fi
+if ! command -v uv >/dev/null 2>&1; then
+  echo "ERROR: uv is required. Install it from https://docs.astral.sh/uv/ and rerun this script." >&2
+  exit 2
 fi
 
 mkdir -p "${ENV_DIR}"
+uv venv "${VENV_DIR}" --python "${UV_PYTHON}"
+PYTHON_BIN="${VENV_DIR}/bin/python"
 
 if [[ ! -d "${HARNESS_DIR}/.git" ]]; then
   git clone https://github.com/EleutherAI/lm-evaluation-harness.git "${HARNESS_DIR}"
@@ -33,19 +32,28 @@ if [[ "${ACTUAL_COMMIT}" != "${EXPECTED_COMMIT}" ]]; then
   exit 2
 fi
 
-"${PYTHON_BIN}" -m pip install -e "${HARNESS_DIR}"
+uv pip install --python "${PYTHON_BIN}" -e "${HARNESS_DIR}"
+
+if [[ -n "${UV_EXTRA_PACKAGES:-}" ]]; then
+  uv pip install --python "${PYTHON_BIN}" ${UV_EXTRA_PACKAGES}
+fi
 
 {
   echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "harness_dir=${HARNESS_DIR}"
   echo "harness_commit=${ACTUAL_COMMIT}"
+  echo "venv_dir=${VENV_DIR}"
+  echo
+  echo "## uv"
+  uv --version
   echo
   echo "## Python"
   "${PYTHON_BIN}" --version
-  command -v "${PYTHON_BIN}" || true
+  echo "${PYTHON_BIN}"
   echo
-  echo "## Pip"
-  "${PYTHON_BIN}" -m pip --version
+  echo "## uv pip"
+  uv pip check --python "${PYTHON_BIN}"
+  echo "uv pip environment check passed"
   echo
   echo "## Key package versions"
   "${PYTHON_BIN}" - <<'PY'
@@ -77,7 +85,8 @@ PY
   nvidia-smi || true
   echo
   echo "## pip freeze"
-  "${PYTHON_BIN}" -m pip freeze
+  uv pip freeze --python "${PYTHON_BIN}"
 } | tee "${ENV_FILE}"
 
 echo "Environment info saved to ${ENV_FILE}"
+echo "Use this Python for evaluation: ${PYTHON_BIN}"

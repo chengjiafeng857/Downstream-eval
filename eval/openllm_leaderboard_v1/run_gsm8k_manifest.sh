@@ -7,13 +7,20 @@ RUN_ROOT="${RUN_ROOT:-${2:-${SCRIPT_DIR}/outputs/gsm8k_manifest_$(date -u +%Y%m%
 BATCH_SIZE="${BATCH_SIZE:-1}"
 REVISION="${REVISION:-}"
 SKIP_EXISTING="${SKIP_EXISTING:-1}"
-PYTHON_BIN="${PYTHON:-python}"
+VENV_DIR="${UV_VENV_DIR:-${SCRIPT_DIR}/.venv}"
+PYTHON_BIN="${PYTHON:-}"
+
+if [[ -z "${PYTHON_BIN}" && -x "${VENV_DIR}/bin/python" ]]; then
+  PYTHON_BIN="${VENV_DIR}/bin/python"
+elif [[ -z "${PYTHON_BIN}" ]]; then
+  PYTHON_BIN="python"
+fi
 
 if ! command -v "${PYTHON_BIN}" >/dev/null 2>&1; then
   if command -v python3 >/dev/null 2>&1; then
     PYTHON_BIN="python3"
   else
-    echo "ERROR: neither python nor python3 is available." >&2
+    echo "ERROR: no Python is available. Run setup_old_lm_eval.sh first to create the uv venv." >&2
     exit 2
   fi
 fi

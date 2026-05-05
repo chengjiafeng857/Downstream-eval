@@ -4,7 +4,8 @@ set -euo pipefail
 EXPECTED_COMMIT="b281b0921b636bc36ad05c0b0b0763bd6dd43463"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HARNESS_DIR="${OLD_LM_EVAL_DIR:-${SCRIPT_DIR}/lm-evaluation-harness-${EXPECTED_COMMIT:0:7}}"
-PYTHON_BIN="${PYTHON:-python}"
+VENV_DIR="${UV_VENV_DIR:-${SCRIPT_DIR}/.venv}"
+PYTHON_BIN="${PYTHON:-}"
 
 MODEL_PATH="${MODEL_PATH:-${1:-}}"
 OUTPUT_DIR="${OUTPUT_DIR:-${2:-}}"
@@ -12,11 +13,17 @@ REVISION="${REVISION:-${3:-}}"
 BATCH_SIZE="${BATCH_SIZE:-${4:-1}}"
 MODEL_NAME="${MODEL_NAME:-$(basename "${MODEL_PATH:-model}")}"
 
+if [[ -z "${PYTHON_BIN}" && -x "${VENV_DIR}/bin/python" ]]; then
+  PYTHON_BIN="${VENV_DIR}/bin/python"
+elif [[ -z "${PYTHON_BIN}" ]]; then
+  PYTHON_BIN="python"
+fi
+
 if ! command -v "${PYTHON_BIN}" >/dev/null 2>&1; then
   if command -v python3 >/dev/null 2>&1; then
     PYTHON_BIN="python3"
   else
-    echo "ERROR: neither python nor python3 is available." >&2
+    echo "ERROR: no Python is available. Run setup_old_lm_eval.sh first to create the uv venv." >&2
     exit 2
   fi
 fi
