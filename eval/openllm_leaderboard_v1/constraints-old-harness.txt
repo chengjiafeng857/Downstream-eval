@@ -1,0 +1,12 @@
+# Compatibility pins for EleutherAI/lm-evaluation-harness at
+# b281b0921b636bc36ad05c0b0b0763bd6dd43463.
+#
+# The old harness passes legacy HuggingFace loading kwargs such as load_in_8bit.
+# Current Transformers 5.x breaks that path.
+transformers==4.40.2
+datasets==2.18.0
+accelerate==0.29.3
+peft==0.10.0
+huggingface-hub<1.0
+tokenizers<0.20
+numpy<2

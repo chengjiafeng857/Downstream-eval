@@ -12,7 +12,7 @@ Do not use current `lm_eval`, OpenCompass, OpenLLM internal GSM8K evaluation, Ze
 bash eval/openllm_leaderboard_v1/setup_old_lm_eval.sh
 ```
 
-The setup script uses `uv` to create a local virtual environment at `eval/openllm_leaderboard_v1/.venv`, clones the old harness, checks out the exact commit, installs it editable with `uv pip install -e`, verifies the commit, and writes environment information under `eval/openllm_leaderboard_v1/env_info/`.
+The setup script uses `uv` to create a local virtual environment at `eval/openllm_leaderboard_v1/.venv`, clones the old harness, checks out the exact commit, installs it editable with `uv pip install -e`, applies `constraints-old-harness.txt` to avoid incompatible modern HuggingFace packages, verifies the commit, and writes environment information under `eval/openllm_leaderboard_v1/env_info/`.
 
 Optional setup knobs:
 

@@ -6,6 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HARNESS_DIR="${OLD_LM_EVAL_DIR:-${SCRIPT_DIR}/lm-evaluation-harness-${EXPECTED_COMMIT:0:7}}"
 VENV_DIR="${UV_VENV_DIR:-${SCRIPT_DIR}/.venv}"
 UV_PYTHON="${UV_PYTHON:-3.10}"
+CONSTRAINTS_FILE="${CONSTRAINTS_FILE:-${SCRIPT_DIR}/constraints-old-harness.txt}"
 ENV_DIR="${SCRIPT_DIR}/env_info"
 ENV_FILE="${ENV_DIR}/old_lm_eval_env_$(date -u +%Y%m%dT%H%M%SZ).txt"
 
@@ -32,10 +33,10 @@ if [[ "${ACTUAL_COMMIT}" != "${EXPECTED_COMMIT}" ]]; then
   exit 2
 fi
 
-uv pip install --python "${PYTHON_BIN}" -e "${HARNESS_DIR}"
+uv pip install --python "${PYTHON_BIN}" -c "${CONSTRAINTS_FILE}" -e "${HARNESS_DIR}"
 
 if [[ -n "${UV_EXTRA_PACKAGES:-}" ]]; then
-  uv pip install --python "${PYTHON_BIN}" ${UV_EXTRA_PACKAGES}
+  uv pip install --python "${PYTHON_BIN}" -c "${CONSTRAINTS_FILE}" ${UV_EXTRA_PACKAGES}
 fi
 
 {
@@ -43,6 +44,7 @@ fi
   echo "harness_dir=${HARNESS_DIR}"
   echo "harness_commit=${ACTUAL_COMMIT}"
   echo "venv_dir=${VENV_DIR}"
+  echo "constraints_file=${CONSTRAINTS_FILE}"
   echo
   echo "## uv"
   uv --version
